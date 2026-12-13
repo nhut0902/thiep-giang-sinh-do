@@ -178,6 +178,12 @@ body{
 .upload input{display:none}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .thumbs img{width:52px;height:52px;object-fit:cover;border-radius:9px;border:2px solid rgba(246,196,83,.6)}
+.stk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid rgba(246,196,83,.35);border-radius:12px;margin-bottom:8px;background:rgba(255,246,227,.05)}
+.stk-row b{font-size:14px;color:var(--cream);font-weight:600}
+.stk-ctl{display:flex;align-items:center;gap:8px}
+.stk-ctl button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(246,196,83,.6);background:rgba(246,196,83,.14);color:var(--gold-2);font-size:17px;font-weight:700;cursor:pointer;line-height:1}
+.stk-ctl button:active{background:rgba(246,196,83,.4)}
+.stk-ctl span{min-width:22px;text-align:center;font-weight:700;color:var(--cream)}
 .panel-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .panel-actions .btn{flex:1;padding:15px 10px;font-size:15px}
 @media (min-width:760px){
@@ -305,10 +311,16 @@ body{
   <div class="field"><label>Ảnh của bạn</label>
     <label class="upload">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
-      <span><b>Tải ảnh lên</b><span>Chọn nhiều ảnh — thay toàn bộ ảnh mẫu trong mưa polaroid</span></span>
+      <span><b>Tải ảnh kỷ niệm lên</b><span>Tối đa 6 ảnh — nén ngay trên máy, thay ảnh mẫu trong mưa polaroid</span></span>
       <input type="file" id="in-photos" accept="image/*" multiple>
     </label>
     <div class="thumbs" id="thumbs"></div>
+  </div>
+  <div class="field"><label>Số lượng sticker rơi</label>
+    <div class="stk-row"><b>🐱 Mèo Noel</b><span class="stk-ctl"><button type="button" data-stk="cat" data-d="-1" aria-label="Giảm mèo Noel">−</button><span id="stk-cat">3</span><button type="button" data-stk="cat" data-d="1" aria-label="Tăng mèo Noel">+</button></span></div>
+    <div class="stk-row"><b>🎁 Hộp quà</b><span class="stk-ctl"><button type="button" data-stk="gift" data-d="-1" aria-label="Giảm hộp quà">−</button><span id="stk-gift">2</span><button type="button" data-stk="gift" data-d="1" aria-label="Tăng hộp quà">+</button></span></div>
+    <div class="stk-row"><b>🎅 Ông già Noel</b><span class="stk-ctl"><button type="button" data-stk="santa" data-d="-1" aria-label="Giảm ông già Noel">−</button><span id="stk-santa">1</span><button type="button" data-stk="santa" data-d="1" aria-label="Tăng ông già Noel">+</button></span></div>
+    <div class="stk-row"><b>⛄ Người tuyết</b><span class="stk-ctl"><button type="button" data-stk="snow" data-d="-1" aria-label="Giảm người tuyết">−</button><span id="stk-snow">2</span><button type="button" data-stk="snow" data-d="1" aria-label="Tăng người tuyết">+</button></span></div>
   </div>
   <div class="field"><label>Nhạc của bạn</label>
     <label class="upload">
@@ -346,6 +358,7 @@ var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var DEFAULT_LETTER="Giáng Sinh này, anh chẳng cần quà gì to tát. Chỉ cần em cười, là cả mùa đông bỗng ấm lên.\n\nChúc em một mùa Noel an lành, hạnh phúc và luôn có anh ở bên — hôm nay, ngày mai, và nhiều mùa Giáng Sinh nữa.";
 var state={
   to:"người con yêu", from:"Người thương của bạn", letter:DEFAULT_LETTER,
+  stickers:{cat:3,gift:2,santa:1,snow:2},
   photos:[1,2,3,4,5,6,7,8].map(function(i){return "assets/demo-"+i+".jpg"}),
   wishes:["Giáng Sinh an lành!","Ấm áp bên người thương","Chúc bạn luôn rạng rỡ","Mùa đông không lạnh nữa","Yêu thương đong đầy","Hạnh phúc mỗi ngày nhé","Noel này có nhau","Mọi điều ước thành thật","Merry Christmas!"]
 };
@@ -698,11 +711,23 @@ function spawnText(){
   field.appendChild(el);
   setTimeout(function(){el.remove()},dur*1000+400);
 }
+var STICKER_SRC=null;
+function stickerBag(){
+  if(!STICKER_SRC){
+    var santa=document.querySelector(".intro-santa"),snow=document.querySelector(".intro-snow");
+    STICKER_SRC={cat:STICKERS[0],gift:STICKERS[1],
+      santa:santa?santa.src:STICKERS[2],snow:snow?snow.src:STICKERS[3]};
+  }
+  var bag=[],k,i;
+  for(k in state.stickers)for(i=0;i<state.stickers[k];i++)bag.push(STICKER_SRC[k]);
+  return bag;
+}
 function spawnSticker(){
   var field=$("rain-field");
   if(field.childElementCount>30)return;
+  var bag=stickerBag();if(!bag.length)return;
   var img=document.createElement("img");img.className="fall-sticker";img.alt="";
-  img.src=STICKERS[stickerIdx++%STICKERS.length];
+  img.src=bag[stickerIdx++%bag.length];
   img.style.left=(4+Math.random()*80)+"%";
   var dur=10+Math.random()*4;
   img.style.animationDuration=dur+"s";
@@ -718,9 +743,9 @@ function startRain(){
   spawnPhoto();spawnText();
   rainTimers.push(setInterval(spawnPhoto,1500));
   rainTimers.push(setInterval(spawnText,1150));
-  rainTimers.push(setInterval(spawnSticker,4200));
+  rainTimers.push(setInterval(spawnSticker,2400));
   setTimeout(spawnPhoto,500);setTimeout(spawnPhoto,1050);
-  setTimeout(spawnSticker,1800);
+  setTimeout(spawnSticker,900);setTimeout(spawnSticker,1700);setTimeout(spawnSticker,2500);
 }
 function stopRain(){
   (rainTimers||[]).forEach(clearInterval);rainTimers=[];
@@ -750,14 +775,50 @@ $("btn-panel-play").addEventListener("click",function(){
 $("in-to").addEventListener("input",function(e){state.to=e.target.value.trim()||"người con yêu";applyTexts()});
 $("in-from").addEventListener("input",function(e){state.from=e.target.value.trim()||"Người thương của bạn";applyTexts()});
 $("in-letter").addEventListener("input",function(e){state.letter=e.target.value});
+function compressPhoto(file){
+  return new Promise(function(resolve){
+    var img=new Image(),url=URL.createObjectURL(file);
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var max=720,sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      var c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(img.naturalWidth*sc));
+      c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      try{resolve(c.toDataURL("image/jpeg",0.72));}catch(err){resolve(null);}
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);resolve(null);};
+    img.src=url;
+  });
+}
 $("in-photos").addEventListener("change",function(e){
-  var files=[].slice.call(e.target.files||[]).filter(function(f){return f.type.indexOf("image/")===0});
+  var files=[].slice.call(e.target.files||[]).filter(function(f){return f.type.indexOf("image/")===0}).slice(0,6);
   if(!files.length)return;
-  state.photos=files.map(function(f){return URL.createObjectURL(f)});
-  photoIdx=0;
-  $("thumbs").innerHTML=state.photos.map(function(s){return '<img src="'+s+'" alt="Ảnh bạn đã tải">'}).join("");
-  if(currentStage==="rain"){$("rain-field").innerHTML="";startRain();}
+  Promise.all(files.map(compressPhoto)).then(function(urls){
+    urls=urls.filter(Boolean);if(!urls.length)return;
+    state.photos=urls;photoIdx=0;
+    $("thumbs").innerHTML=urls.map(function(s){return '<img src="'+s+'" alt="Ảnh kỷ niệm bạn đã tải">'}).join("");
+    if(currentStage==="rain"){$("rain-field").innerHTML="";startRain();}
+  });
 });
+/* sticker count steppers */
+function syncStickerUI(){
+  ["cat","gift","santa","snow"].forEach(function(k){
+    var el=$("stk-"+k);if(el)el.textContent=state.stickers[k];
+  });
+}
+document.querySelectorAll("[data-stk]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var k=btn.getAttribute("data-stk"),d=Number(btn.getAttribute("data-d"))||0;
+    state.stickers[k]=Math.min(10,Math.max(0,state.stickers[k]+d));
+    syncStickerUI();
+    if(currentStage==="rain")spawnSticker();
+  });
+});
+syncStickerUI();
+/* expose for ?id= payload script */
+window.__thiepDo={state:state,applyTexts:applyTexts,syncStickerUI:syncStickerUI,
+  refreshRain:function(){if(currentStage==="rain"){$("rain-field").innerHTML="";startRain();}}};
 $("in-music").addEventListener("change",function(e){
   var f=(e.target.files||[])[0];if(!f)return;
   if(musicOn&&!mp3Url)setMusic(false);
@@ -790,6 +851,7 @@ $("in-music").addEventListener("change",function(e){
       }
       if(!d.ok || !d.data) return;
       var p=d.data;
+      var api=window.__thiepDo||{}; var state=api.state||{};
       if(p.name){ state.to=p.name; document.title="Thiệp Giáng Sinh tặng "+p.name; }
       if(p.from){ state.from=p.from; }
       var letter="";
@@ -800,7 +862,16 @@ $("in-music").addEventListener("change",function(e){
       var it=document.getElementById("in-to"); if(it) it.value=state.to;
       var ifr=document.getElementById("in-from"); if(ifr) ifr.value=state.from;
       var il=document.getElementById("in-letter"); if(il) il.value=state.letter;
-      if(typeof applyTexts==="function") applyTexts();
+      if(Array.isArray(p.photos)&&p.photos.length) state.photos=p.photos.slice(0,6);
+      if(p.stickers&&typeof p.stickers==="object"){
+        ["cat","gift","santa","snow"].forEach(function(k){
+          var n=Math.round(Number(p.stickers[k]));
+          if(state.stickers) state.stickers[k]=isFinite(n)?Math.min(10,Math.max(0,n)):0;
+        });
+        if(api.syncStickerUI)api.syncStickerUI();
+      }
+      if(api.applyTexts)api.applyTexts();
+      if(api.refreshRain)api.refreshRain();
     })
     .catch(function(){});
 })();
