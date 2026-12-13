@@ -46,7 +46,6 @@ body{
   background:rgba(43,2,8,.55);color:var(--gold-2);font:600 13px "Be Vietnam Pro";cursor:pointer;
   display:inline-flex;align-items:center;gap:7px;backdrop-filter:blur(6px);transition:transform .15s}
 .icon-btn:active{transform:scale(.94)}
-.icon-btn .ico{font-size:16px;line-height:1;flex:none}
 .credit{position:fixed;left:0;right:0;bottom:calc(var(--safe-b) + 8px);z-index:6;text-align:center;
   font:600 11px "Be Vietnam Pro";letter-spacing:.22em;text-transform:uppercase;color:rgba(255,227,163,.55);pointer-events:none}
 
@@ -99,7 +98,7 @@ body{
 .seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;width:74px;height:74px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#ffe9b0,#e0a32e 60%,#a86e0d);display:grid;place-items:center;
   box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,248,225,.5);transition:all .5s}
-.seal .ico{font-size:38px;line-height:1;color:#6d3d02;text-shadow:0 1px 0 rgba(255,233,168,.7)}
+.seal img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .env.open .seal{opacity:0;transform:translate(-50%,-50%) scale(1.6)}
 .env-name{position:absolute;left:0;right:0;bottom:13%;z-index:2;font-family:"Dancing Script",cursive;font-weight:700;
   font-size:clamp(26px,7vw,34px);color:var(--gold-2);text-shadow:0 2px 10px rgba(0,0,0,.4)}
@@ -177,13 +176,15 @@ body{
 .field input:focus,.field textarea:focus{border-color:var(--gold);background:rgba(255,246,227,.12)}
 .upload{display:flex;align-items:center;gap:12px;text-transform:none;letter-spacing:normal;border:1.5px dashed rgba(246,196,83,.5);border-radius:14px;
   padding:14px;cursor:pointer;min-height:56px;background:rgba(255,246,227,.04)}
-.upload .ico{font-size:24px;line-height:1;flex:none}
+.upload .ico-img{width:40px;height:40px;object-fit:cover;border-radius:10px;flex:none;border:1px solid rgba(246,196,83,.5)}
 .upload b{display:block;font-size:14.5px;color:var(--cream)}
 .upload span{font-size:12.5px;color:rgba(255,233,236,.7)}
 .upload input{display:none}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .thumbs img{width:52px;height:52px;object-fit:cover;border-radius:9px;border:2px solid rgba(246,196,83,.6)}
 .stk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid rgba(246,196,83,.35);border-radius:12px;margin-bottom:8px;background:rgba(255,246,227,.05)}
+.stk-row b{display:flex;align-items:center;gap:8px}
+.stk-ico{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}
 .stk-row b{font-size:14px;color:var(--cream);font-weight:600}
 .stk-ctl{display:flex;align-items:center;gap:8px}
 .stk-ctl button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(246,196,83,.6);background:rgba(246,196,83,.14);color:var(--gold-2);font-size:17px;font-weight:700;cursor:pointer;line-height:1}
@@ -211,11 +212,9 @@ body{
 
 <div class="topbar">
   <button class="icon-btn" id="btn-music" aria-label="Bật hoặc tắt nhạc">
-    <span class="ico" aria-hidden="true">🎵</span>
     <span id="music-label">Nhạc: tắt</span>
   </button>
   <button class="icon-btn" id="btn-custom" aria-label="Tùy chỉnh thiệp">
-    <span class="ico" aria-hidden="true">✏️</span>
     Tùy chỉnh
   </button>
 </div>
@@ -244,7 +243,7 @@ body{
     <div class="env" id="env">
       <div class="env-name" id="env-name">Gửi người con yêu</div>
       <div class="env-flap"></div>
-      <div class="seal"><span class="ico" aria-hidden="true">★</span></div>
+      <div class="seal"><img data-from="env-cat" alt="" aria-hidden="true"></div>
     </div>
   </div>
   <div class="env-hint" id="env-hint">Chạm vào phong bì để mở thư</div>
@@ -289,21 +288,20 @@ body{
     <input type="text" id="in-from" maxlength="40" value="Người thương của bạn"></div>
   <div class="field"><label>Ảnh của bạn</label>
     <label class="upload">
-      <span class="ico" aria-hidden="true">🖼️</span>
+      <img class="ico-img" src="assets/demo-1.jpg" alt="" aria-hidden="true">
       <span><b>Tải ảnh kỷ niệm lên</b><span>Tối đa 6 ảnh — nén ngay trên máy, thay ảnh mẫu trong mưa polaroid</span></span>
       <input type="file" id="in-photos" accept="image/*" multiple>
     </label>
     <div class="thumbs" id="thumbs"></div>
   </div>
   <div class="field"><label>Số lượng sticker rơi</label>
-    <div class="stk-row"><b>🐱 Mèo Noel</b><span class="stk-ctl"><button type="button" data-stk="cat" data-d="-1" aria-label="Giảm mèo Noel">−</button><span id="stk-cat">3</span><button type="button" data-stk="cat" data-d="1" aria-label="Tăng mèo Noel">+</button></span></div>
-    <div class="stk-row"><b>🎁 Hộp quà</b><span class="stk-ctl"><button type="button" data-stk="gift" data-d="-1" aria-label="Giảm hộp quà">−</button><span id="stk-gift">2</span><button type="button" data-stk="gift" data-d="1" aria-label="Tăng hộp quà">+</button></span></div>
-    <div class="stk-row"><b>🎅 Ông già Noel</b><span class="stk-ctl"><button type="button" data-stk="santa" data-d="-1" aria-label="Giảm ông già Noel">−</button><span id="stk-santa">1</span><button type="button" data-stk="santa" data-d="1" aria-label="Tăng ông già Noel">+</button></span></div>
-    <div class="stk-row"><b>⛄ Người tuyết</b><span class="stk-ctl"><button type="button" data-stk="snow" data-d="-1" aria-label="Giảm người tuyết">−</button><span id="stk-snow">2</span><button type="button" data-stk="snow" data-d="1" aria-label="Tăng người tuyết">+</button></span></div>
+    <div class="stk-row"><b><img class="stk-ico" src="assets/stk-cat.png" alt=""> Mèo Noel</b><span class="stk-ctl"><button type="button" data-stk="cat" data-d="-1" aria-label="Giảm mèo Noel">−</button><span id="stk-cat">3</span><button type="button" data-stk="cat" data-d="1" aria-label="Tăng mèo Noel">+</button></span></div>
+    <div class="stk-row"><b><img class="stk-ico" src="assets/stk-gift.png" alt=""> Hộp quà</b><span class="stk-ctl"><button type="button" data-stk="gift" data-d="-1" aria-label="Giảm hộp quà">−</button><span id="stk-gift">2</span><button type="button" data-stk="gift" data-d="1" aria-label="Tăng hộp quà">+</button></span></div>
+    <div class="stk-row"><b><img class="stk-ico" src="assets/stk-santa.png" alt=""> Ông già Noel</b><span class="stk-ctl"><button type="button" data-stk="santa" data-d="-1" aria-label="Giảm ông già Noel">−</button><span id="stk-santa">1</span><button type="button" data-stk="santa" data-d="1" aria-label="Tăng ông già Noel">+</button></span></div>
+    <div class="stk-row"><b><img class="stk-ico" src="assets/stk-snow.png" alt=""> Người tuyết</b><span class="stk-ctl"><button type="button" data-stk="snow" data-d="-1" aria-label="Giảm người tuyết">−</button><span id="stk-snow">2</span><button type="button" data-stk="snow" data-d="1" aria-label="Tăng người tuyết">+</button></span></div>
   </div>
   <div class="field"><label>Nhạc của bạn</label>
     <label class="upload">
-      <span class="ico" aria-hidden="true">🎵</span>
       <span><b>Tải nhạc mp3</b><span id="music-file-name">Chưa chọn — đang dùng nhạc chuông Carol of the Bells</span></span>
       <input type="file" id="in-music" accept="audio/*">
     </label>
