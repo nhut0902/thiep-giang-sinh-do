@@ -814,24 +814,58 @@ $("in-music").addEventListener("change",function(e){
 <script>
 /* Nhutcoder Team — link thiệp cá nhân hóa (?id=...):
    lấy payload từ API xmas-links và áp tên/lời nhắn vào thiệp.
+   Link hết hạn/không tồn tại → phủ màn chặn toàn bộ, không mở thiệp.
    Không có id → thiệp chạy mặc định + panel tùy chỉnh như thường. */
 (function(){
   var id=null;
   try{ id=new URLSearchParams(location.search).get("id"); }catch(e){}
   if(!id) return;
+  var CREATE_URL="https://nhutcoder-team-v2.vercel.app/tang-giang-sinh";
   ["btn-custom","btn-custom2"].forEach(function(b){
     var el=document.getElementById(b); if(el) el.style.display="none";
   });
+  /* Chặn tương tác ngay từ đầu trong lúc chờ API xác thực link,
+     tránh bấm Start mở thiệp trước khi biết link còn hạn hay không. */
+  var block=document.createElement("div");
+  block.id="xmas-link-block";
+  block.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#7f1d1d 0%,#450a0a 55%,#1a0505 100%);color:#fff7e6;font-family:system-ui,sans-serif";
+  block.innerHTML='<div style="font-size:clamp(22px,6vw,32px);color:#fcd34d;margin-bottom:10px;font-weight:700">Đang mở thiệp…</div>'
+    +'<p style="font-size:14px;opacity:.85;max-width:360px;line-height:1.6">Đang kiểm tra link thiệp của bạn.</p>';
+  document.body.appendChild(block);
+  function showGone(title,sub){
+    block.innerHTML='<div style="font-size:clamp(24px,6vw,34px);color:#fcd34d;margin-bottom:10px;font-weight:700">'+title+'</div>'
+      +'<p style="font-size:14px;opacity:.85;max-width:360px;line-height:1.6;margin-bottom:22px">'+sub+'</p>'
+      +'<a href="'+CREATE_URL+'?id='+encodeURIComponent(id)+'" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;border-radius:12px;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:10px">Gia hạn link bằng Xu</a><br>'
+      +'<a href="'+CREATE_URL+'" target="_blank" rel="noopener" style="display:inline-block;padding:12px 22px;border-radius:12px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;font-weight:700;font-size:14px;text-decoration:none">Tạo thiệp mới — miễn phí</a>';
+  }
+  function startTimer(exp){
+    if(!exp) return;
+    var el=document.createElement("div");
+    el.style.cssText="position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;font:600 11px/1 system-ui,sans-serif;letter-spacing:.06em;color:#fde68a;background:rgba(69,10,10,.55);border:1px solid rgba(252,211,77,.35);border-radius:999px;padding:7px 14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer";
+    el.title="Gia hạn link bằng Xu — mở trang quản lý link";
+    el.onclick=function(){window.open(CREATE_URL+"?id="+encodeURIComponent(id),"_blank","noopener")};
+    document.body.appendChild(el);
+    function up(){
+      var r=exp-Date.now();
+      if(r<=0){el.textContent="Hết thời gian hiển thị";document.body.appendChild(block);showGone("Link đã hết hạn","Thiệp đã hết thời gian hiển thị. Gia hạn bằng Xu trong 1 giờ còn hồi sinh, hoặc tạo thiệp mới nhé.");return;}
+      var sec=Math.floor(r/1000),m=Math.floor(sec/60),h=Math.floor(m/60),d=Math.floor(h/24);
+      var t=d>0?("Còn "+d+" ngày "+(h%24)+" giờ"):(h>0?("Còn "+h+":"+String(m%60).padStart(2,"0")):("Còn "+String(m).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")));
+      el.innerHTML=t+' <span style="opacity:.55">· Gia hạn</span>';
+    }
+    up();setInterval(up,1000);
+  }
   fetch("https://nhutcoder-team-v2.vercel.app/api/xmas-links/"+encodeURIComponent(id),{cache:"no-store"})
     .then(function(r){ return r.json().then(function(d){ return {status:r.status,d:d}; }); })
     .then(function(res){
       var d=res.d||{};
       if(res.status===410 || d.expired){
-        var t=document.getElementById("intro-to");
-        if(t) t.textContent="Link thiệp đã hết hạn — hãy xin người gửi tạo link mới nhé!";
+        showGone("Link đã hết hạn","Thiệp đã hết thời gian hiển thị. Gia hạn bằng Xu trong 1 giờ còn hồi sinh, hoặc xin người gửi tạo link mới nhé.");
         return;
       }
-      if(!d.ok || !d.data) return;
+      if(res.status===404 || !d.ok || !d.data){
+        showGone("Không tìm thấy thiệp","Link không tồn tại. Hãy xin người gửi tạo link mới, hoặc tạo thiệp của riêng bạn nhé.");
+        return;
+      }
       var p=d.data;
       var api=window.__thiepDo||{}; var state=api.state||{};
       if(p.name){ state.to=p.name; document.title="Thiệp Giáng Sinh tặng "+p.name; }
@@ -854,8 +888,12 @@ $("in-music").addEventListener("change",function(e){
       }
       if(api.applyTexts)api.applyTexts();
       if(api.refreshRain)api.refreshRain();
+      block.remove();
+      startTimer(d.expiresAt);
     })
-    .catch(function(){});
+    .catch(function(){
+      showGone("Không mở được thiệp","Không kiểm tra được link lúc này. Hãy tải lại trang hoặc xin người gửi tạo link mới nhé.");
+    });
 })();
 </script>
 </body>
